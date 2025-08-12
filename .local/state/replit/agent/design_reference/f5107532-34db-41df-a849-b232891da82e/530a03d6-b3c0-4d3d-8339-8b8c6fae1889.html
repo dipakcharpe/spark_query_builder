@@ -1,0 +1,314 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PySpark Query Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    primary: '#1976D2',
+                    secondary: '#424242',
+                    accent: '#FF9800',
+                    success: '#4CAF50',
+                    warning: '#FF5722',
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- @COMPONENT: Header [Navigation bar with app title and actions] -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-bolt text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">PySpark Query Builder</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-download"></i>
+                        <span>Export Query</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-12 gap-8">
+            <!-- @COMPONENT: StepSidebar [Progress navigation for multi-step workflow] -->
+            <div class="col-span-3">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sticky top-8">
+                    <h2 class="text-lg font-medium text-gray-900 mb-6">Build Your Query</h2>
+                    <!-- @STATE: currentStep:number = 1 -->
+                    <nav class="space-y-4">
+                        <div class="flex items-center space-x-3 text-primary bg-blue-50 p-3 rounded-lg">
+                            <div class="w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-medium">1</div>
+                            <span class="font-medium">Data Source</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-500 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+                            <div class="w-6 h-6 bg-gray-300 text-white rounded-full flex items-center justify-center text-xs font-medium">2</div>
+                            <span>Select Columns</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-500 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+                            <div class="w-6 h-6 bg-gray-300 text-white rounded-full flex items-center justify-center text-xs font-medium">3</div>
+                            <span>Transformations</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-500 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+                            <div class="w-6 h-6 bg-gray-300 text-white rounded-full flex items-center justify-center text-xs font-medium">4</div>
+                            <span>Preview & Export</span>
+                        </div>
+                    </nav>
+                    
+                    <!-- Query Statistics -->
+                    <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                        <h3 class="text-sm font-medium text-gray-900 mb-3">Query Stats</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Tables:</span>
+                                <span class="font-medium" data-bind="stats.tableCount">1</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Columns:</span>
+                                <span class="font-medium" data-bind="stats.columnCount">5</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Operations:</span>
+                                <span class="font-medium" data-bind="stats.operationCount">3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: StepSidebar -->
+
+            <!-- @COMPONENT: MainContent [Dynamic content area for current step] -->
+            <div class="col-span-9">
+                <!-- Step 1: Data Source Configuration -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-semibold text-gray-900 mb-2">Configure Data Source</h2>
+                        <p class="text-gray-600">Connect to your database or specify data source details</p>
+                    </div>
+
+                    <!-- Connection Type Selection -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-900 mb-4">Connection Type</label>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="relative">
+                                <input type="radio" name="connectionType" value="database" class="peer sr-only" checked>
+                                <label class="flex flex-col items-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary transition-colors peer-checked:border-primary peer-checked:bg-blue-50">
+                                    <i class="fas fa-database text-2xl text-gray-400 mb-3 peer-checked:text-primary"></i>
+                                    <span class="font-medium text-gray-900">Database</span>
+                                    <span class="text-sm text-gray-500 text-center mt-1">Connect to SQL database</span>
+                                </label>
+                            </div>
+                            <div class="relative">
+                                <input type="radio" name="connectionType" value="file" class="peer sr-only">
+                                <label class="flex flex-col items-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary transition-colors peer-checked:border-primary peer-checked:bg-blue-50">
+                                    <i class="fas fa-file-csv text-2xl text-gray-400 mb-3"></i>
+                                    <span class="font-medium text-gray-900">File</span>
+                                    <span class="text-sm text-gray-500 text-center mt-1">Upload CSV/Parquet file</span>
+                                </label>
+                            </div>
+                            <div class="relative">
+                                <input type="radio" name="connectionType" value="cloud" class="peer sr-only">
+                                <label class="flex flex-col items-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary transition-colors peer-checked:border-primary peer-checked:bg-blue-50">
+                                    <i class="fas fa-cloud text-2xl text-gray-400 mb-3"></i>
+                                    <span class="font-medium text-gray-900">Cloud Storage</span>
+                                    <span class="text-sm text-gray-500 text-center mt-1">S3, Azure, GCS</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Database Connection Form -->
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Database Type</label>
+                                <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.dbType">
+                                    <option>PostgreSQL</option>
+                                    <option>MySQL</option>
+                                    <option>Oracle</option>
+                                    <option>SQL Server</option>
+                                    <option>Snowflake</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Host</label>
+                                <input type="text" placeholder="localhost" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.host">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Port</label>
+                                <input type="number" placeholder="5432" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.port">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Database</label>
+                                <input type="text" placeholder="my_database" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.database">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Schema (Optional)</label>
+                                <input type="text" placeholder="public" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.schema">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Username</label>
+                                <input type="text" placeholder="username" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.username">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 mb-2">Password</label>
+                                <input type="password" placeholder="••••••••" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" data-bind="connection.password">
+                            </div>
+                        </div>
+
+                        <!-- Table Selection -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-900 mb-2">Table Name</label>
+                            <div class="relative">
+                                <input type="text" placeholder="Enter table name or search..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors pr-10" data-bind="connection.tableName">
+                                <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-colors" data-event="click:searchTables">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-500">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Click the search icon to browse available tables after connecting
+                            </p>
+                        </div>
+
+                        <!-- Test Connection -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-yellow-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Connection Status</p>
+                                    <p class="text-sm text-gray-600">Test your connection before proceeding</p>
+                                </div>
+                            </div>
+                            <button class="bg-accent text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors flex items-center space-x-2" data-event="click:testConnection">
+                                <i class="fas fa-plug"></i>
+                                <span>Test Connection</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                        <button class="text-gray-500 hover:text-gray-700 transition-colors flex items-center space-x-2" disabled>
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Previous</span>
+                        </button>
+                        <button class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2" data-event="click:nextStep">
+                            <span>Continue to Column Selection</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Query Preview Panel (Hidden by default, shows after step 2) -->
+                <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 p-6" style="display: none;" data-show-after-step="2">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Query Preview</h3>
+                        <div class="flex items-center space-x-3">
+                            <button class="text-gray-500 hover:text-primary transition-colors" title="Copy to clipboard">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="text-gray-500 hover:text-primary transition-colors" title="Format code">
+                                <i class="fas fa-code"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 rounded-lg p-4 text-sm font-mono text-gray-100 overflow-x-auto">
+                        <div class="text-green-400"># Generated PySpark Query</div>
+                        <div class="text-blue-400">from pyspark.sql import SparkSession</div>
+                        <div class="text-blue-400">from pyspark.sql.functions import *</div>
+                        <br>
+                        <div class="text-yellow-400"># Initialize Spark Session</div>
+                        <div>spark = SparkSession.builder.appName(<span class="text-green-300">"DataProcessing"</span>).getOrCreate()</div>
+                        <br>
+                        <div class="text-yellow-400"># Read data from source</div>
+                        <div>df = spark.read.format(<span class="text-green-300">"jdbc"</span>) \</div>
+                        <div class="ml-4">.option(<span class="text-green-300">"url"</span>, <span class="text-green-300" data-bind="query.connectionUrl">"jdbc:postgresql://localhost:5432/my_database"</span>) \</div>
+                        <div class="ml-4">.option(<span class="text-green-300">"dbtable"</span>, <span class="text-green-300" data-bind="query.tableName">"users"</span>) \</div>
+                        <div class="ml-4">.option(<span class="text-green-300">"user"</span>, <span class="text-green-300" data-bind="query.username">"username"</span>) \</div>
+                        <div class="ml-4">.option(<span class="text-green-300">"password"</span>, <span class="text-green-300">"password"</span>) \</div>
+                        <div class="ml-4">.load()</div>
+                        <br>
+                        <div class="text-yellow-400"># Apply transformations (will be populated based on user selections)</div>
+                        <div class="text-gray-500"># TODO: Add transformations based on user input</div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: MainContent -->
+        </div>
+    </div>
+
+    <!-- @COMPONENT: FloatingActionButton [Quick access to common actions] -->
+    <div class="fixed bottom-6 right-6 flex flex-col space-y-3">
+        <button class="w-12 h-12 bg-white shadow-lg rounded-full border border-gray-200 text-gray-600 hover:text-primary hover:shadow-xl transition-all duration-200 flex items-center justify-center" title="Help">
+            <i class="fas fa-question"></i>
+        </button>
+        <button class="w-12 h-12 bg-success shadow-lg rounded-full text-white hover:bg-green-600 hover:shadow-xl transition-all duration-200 flex items-center justify-center" title="Save Progress">
+            <i class="fas fa-save"></i>
+        </button>
+    </div>
+    <!-- @END_COMPONENT: FloatingActionButton -->
+
+    <script>
+    // Initialize UI interactions
+    (function() {
+        // TODO: Implement step navigation logic
+        // TODO: Implement form validation
+        // TODO: Implement connection testing
+        // TODO: Implement real-time query generation
+        
+        // Mock interaction for demonstration
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle radio button styling updates
+            const radioInputs = document.querySelectorAll('input[type="radio"]');
+            radioInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    // Update visual states - would be handled by Angular in real implementation
+                    console.log('Connection type changed:', this.value);
+                });
+            });
+            
+            // Handle form field focus states
+            const formInputs = document.querySelectorAll('input, select');
+            formInputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('focused');
+                });
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

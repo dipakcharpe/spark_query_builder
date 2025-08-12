@@ -1,0 +1,8 @@
+Add ability to build and download PySpark queries from user input
+
+Initialize a new React application with routing, data source configuration, column selection, and transformation steps to generate and export PySpark queries.
+
+Replit-Commit-Author: Agent
+Replit-Commit-Session-Id: f5107532-34db-41df-a849-b232891da82e
+Replit-Commit-Checkpoint-Type: full_checkpoint
+Replit-Commit-Screenshot-Url: https://storage.googleapis.com/screenshot-production-us-central1/e5d683d4-3c5b-4aa5-8a10-40d5bd5ff608/f5107532-34db-41df-a849-b232891da82e/S668s6e
