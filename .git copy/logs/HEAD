@@ -1,2 +1,3 @@
 0000000000000000000000000000000000000000 3da1b071a7aba599761a4842f22a6c7cab8f145d tadeocassidy <46337682-tadeocassidy@users.noreply.replit.com> 1755016283 +0000	commit (initial): Initial commit
 3da1b071a7aba599761a4842f22a6c7cab8f145d beb625f424fc2de02a067cd91e3e9afcd1e3fd82 tadeocassidy <46337682-tadeocassidy@users.noreply.replit.com> 1755016625 +0000	commit: Add ability to build and download PySpark queries from user input
+beb625f424fc2de02a067cd91e3e9afcd1e3fd82 b099df7ae5243402e57721a8c33f8322d603b34a tadeocassidy <46337682-tadeocassidy@users.noreply.replit.com> 1755018834 +0000	commit: Add functionality to upload and process local files for data source connections
